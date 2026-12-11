@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — ISDOMS{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div class="hero-content">
+        <div class="hero-eyebrow">
+            <i data-lucide="sparkles"></i>
+            <span>Academic Operations &amp; Outcome Intelligence</span>
+        </div>
+        <h1>Welcome to ISDOMS</h1>
+        <p class="hero-subtitle">Integrated Student Development and Outcome Monitoring System</p>
+        <p class="hero-desc">
+            Manage student cohorts, academic subjects, enrollments, and real-time attendance sessions
+            from one unified platform built for modern campuses.
+        </p>
+    </div>
+    <div class="hero-actions">
+        <a href="{% url 'attendance:session_list' %}" class="btn btn-primary">
+            <i data-lucide="calendar-check"></i>
+            <span>Open Attendance</span>
+        </a>
+        <a href="{% url 'attendance:report' %}" class="btn btn-secondary">
+            <i data-lucide="file-bar-chart"></i>
+            <span>Attendance Report</span>
+        </a>
+        <a href="/admin/" class="btn btn-ghost">
+            <i data-lucide="shield-check"></i>
+            <span>Admin Panel</span>
+        </a>
+    </div>
+</section>
+
+<section class="stats-grid" aria-label="Platform Statistics">
+    <article class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total Students</span>
+            <span class="stat-icon icon-blue"><i data-lucide="users"></i></span>
+        </div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-meta">
+            <span class="badge badge-success">{{ active_students }} active</span>
+            <span>Registered in database</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total Subjects</span>
+            <span class="stat-icon icon-indigo"><i data-lucide="book-open"></i></span>
+        </div>
+        <div class="stat-value">{{ total_subjects }}</div>
+        <div class="stat-meta">
+            <span class="badge badge-neutral">{{ active_subjects }} active</span>
+            <span>{{ total_enrollments }} active enrollments</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Attendance Sessions</span>
+            <span class="stat-icon icon-teal"><i data-lucide="clock"></i></span>
+        </div>
+        <div class="stat-value">{{ total_sessions }}</div>
+        <div class="stat-meta">
+            <span class="badge badge-info">{{ today_sessions }} today</span>
+            <span>Recorded class sessions</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Academic Performance</span>
+            <span class="stat-icon icon-amber"><i data-lucide="trending-up"></i></span>
+        </div>
+        {% if attendance_rate is not None %}
+            <div class="stat-value">{{ attendance_rate }}%</div>
+            <div class="stat-meta">
+                <span class="badge badge-success">Engagement</span>
+                <span>Across {{ total_records }} attendance records</span>
+            </div>
+        {% else %}
+            <div class="stat-value stat-placeholder">—</div>
+            <div class="stat-meta">
+                <span class="badge badge-neutral">Awaiting Data</span>
+                <span>Marks &amp; attendance metrics pending</span>
+            </div>
+        {% endif %}
+    </article>
+</section>
+
+<section class="section-block">
+    <div class="section-header">
+        <div>
+            <h2>Platform Modules</h2>
+            <p>Access live campus operations and upcoming student development tools.</p>
+        </div>
+    </div>
+
+    <div class="modules-grid" id="modulesGrid">
+        <article class="module-card searchable-item" data-search="student management profiles roster">
+            <div class="module-head">
+                <span class="module-icon icon-blue"><i data-lucide="users"></i></span>
+                <span class="status-tag tag-admin">Admin Ready</span>
+            </div>
+            <h3>Student Management</h3>
+            <p>Maintain student IDs, department assignments, semester progression, and active enrollment status.</p>
+            <div class="module-actions">
+                <a href="{% url 'dashboard:module_placeholder' 'students' %}" class="card-link">
+                    <span>Open Module</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+                <a href="/admin/students/student/" class="card-link-muted">Manage in Admin</a>
+            </div>
+        </article>
+
+        <article class="module-card searchable-item" data-search="academic management subjects curriculum enrollments">
+            <div class="module-head">
+                <span class="module-icon icon-indigo"><i data-lucide="book-open"></i></span>
+                <span class="status-tag tag-admin">Admin Ready</span>
+            </div>
+            <h3>Academic Management</h3>
+            <p>Configure subject codes, credit hours, department curricula, and yearly student enrollments.</p>
+            <div class="module-actions">
+                <a href="{% url 'dashboard:module_placeholder' 'academics' %}" class="card-link">
+                    <span>Open Module</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+                <a href="/admin/academics/subject/" class="card-link-muted">Manage in Admin</a>
+            </div>
+        </article>
+
+        <article class="module-card searchable-item" data-search="attendance management sessions verification rfid biometric">
+            <div class="module-head">
+                <span class="module-icon icon-teal"><i data-lucide="calendar-check"></i></span>
+                <span class="status-tag tag-live">Live Module</span>
+            </div>
+            <h3>Attendance Management</h3>
+            <p>Schedule class sessions, mark and verify attendance, and generate subject-wise attendance reports.</p>
+            <div class="module-actions">
+                <a href="{% url 'attendance:session_list' %}" class="card-link">
+                    <span>View Sessions</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+                <a href="{% url 'attendance:report' %}" class="card-link-muted">Reports</a>
+            </div>
+        </article>
+
+        <article class="module-card searchable-item" data-search="marks results grades gpa exams">
+            <div class="module-head">
+                <span class="module-icon icon-amber"><i data-lucide="award"></i></span>
+                <span class="status-tag tag-soon">Coming Soon</span>
+            </div>
+            <h3>Marks &amp; Results</h3>
+            <p>Record internal assessments, exam scores, GPA calculations, and automated academic transcripts.</p>
+            <div class="module-actions">
+                <a href="{% url 'dashboard:module_placeholder' 'results' %}" class="card-link">
+                    <span>Preview Roadmap</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </article>
+
+        <article class="module-card searchable-item" data-search="student achievements awards hackathons certifications">
+            <div class="module-head">
+                <span class="module-icon icon-purple"><i data-lucide="trophy"></i></span>
+                <span class="status-tag tag-soon">Coming Soon</span>
+            </div>
+            <h3>Student Achievements</h3>
+            <p>Showcase verified certifications, hackathons, research publications, and co-curricular milestones.</p>
+            <div class="module-actions">
+                <a href="{% url 'dashboard:module_placeholder' 'achievements' %}" class="card-link">
+                    <span>Preview Roadmap</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </article>
+
+        <article class="module-card searchable-item" data-search="reports analytics insights trends">
+            <div class="module-head">
+                <span class="module-icon icon-slate"><i data-lucide="bar-chart-3"></i></span>
+                <span class="status-tag tag-soon">Coming Soon</span>
+            </div>
+            <h3>Reports &amp; Analytics</h3>
+            <p>Monitor cohort attendance health, subject completion rates, and early-warning student indicators.</p>
+            <div class="module-actions">
+                <a href="{% url 'dashboard:module_placeholder' 'analytics' %}" class="card-link">
+                    <span>Preview Roadmap</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="section-header">
+        <div>
+            <h2>Recent Activity</h2>
+            <p>Live updates pulled directly from your SQLite database.</p>
+        </div>
+    </div>
+
+    <div class="activity-grid">
+        <article class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i data-lucide="user-plus"></i>
+                    <h3>Recent Student Additions</h3>
+                </div>
+                <a href="/admin/students/student/" class="panel-link">Admin</a>
+            </div>
+            <div class="panel-body">
+                {% if recent_students %}
+                    <ul class="activity-list">
+                        {% for student in recent_students %}
+                            <li class="activity-item searchable-item" data-search="{{ student.student_id }} {{ student.department }}">
+                                <div class="activity-main">
+                                    <strong>
+                                        {% if request.user.is_authenticated %}
+                                            {{ student.full_name }} ({{ student.student_id }})
+                                        {% else %}
+                                            Student {{ student.student_id }}
+                                        {% endif %}
+                                    </strong>
+                                    <span>{{ student.department }} &middot; Sem {{ student.semester }} ({{ student.section }})</span>
+                                </div>
+                                <time class="activity-time">{{ student.created_at|date:"M j" }}</time>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <i data-lucide="users"></i>
+                        <p>No students added yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i data-lucide="calendar-clock"></i>
+                    <h3>Recent Attendance Sessions</h3>
+                </div>
+                <a href="{% url 'attendance:session_list' %}" class="panel-link">All Sessions</a>
+            </div>
+            <div class="panel-body">
+                {% if recent_sessions %}
+                    <ul class="activity-list">
+                        {% for session in recent_sessions %}
+                            <li class="activity-item searchable-item" data-search="{{ session.subject.subject_code }} {{ session.subject.subject_name }} {{ session.topic }}">
+                                <div class="activity-main">
+                                    <a href="{% url 'attendance:take_attendance' session.id %}" class="item-title-link">
+                                        {{ session.subject.subject_code }} — {{ session.subject.subject_name }}
+                                    </a>
+                                    <span>
+                                        {% if session.topic %}{{ session.topic }}{% else %}Scheduled session{% endif %}
+                                        &middot; {{ session.start_time|time:"H:i" }}
+                                    </span>
+                                </div>
+                                <time class="activity-time">{{ session.session_date|date:"M j" }}</time>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <i data-lucide="calendar-x"></i>
+                        <p>No attendance sessions recorded yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i data-lucide="graduation-cap"></i>
+                    <h3>Academic Activity</h3>
+                </div>
+                <a href="/admin/academics/enrollment/" class="panel-link">Enrollments</a>
+            </div>
+            <div class="panel-body">
+                {% if recent_enrollments %}
+                    <ul class="activity-list">
+                        {% for enrollment in recent_enrollments %}
+                            <li class="activity-item searchable-item" data-search="{{ enrollment.subject.subject_code }} {{ enrollment.subject.subject_name }} {{ enrollment.academic_year }}">
+                                <div class="activity-main">
+                                    <strong>{{ enrollment.subject.subject_code }} — {{ enrollment.subject.subject_name }}</strong>
+                                    <span>
+                                        {{ enrollment.student.student_id }} &middot; {{ enrollment.get_status_display }} ({{ enrollment.academic_year }})
+                                    </span>
+                                </div>
+                                <time class="activity-time">{{ enrollment.enrolled_on|date:"M j" }}</time>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <i data-lucide="book-dashed"></i>
+                        <p>No subject enrollments recorded yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

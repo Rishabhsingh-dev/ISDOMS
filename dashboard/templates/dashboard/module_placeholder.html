@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ module.title }} — ISDOMS{% endblock %}
+
+{% block content %}
+<section class="placeholder-card">
+    <div class="placeholder-icon">
+        <i data-lucide="{{ module.icon }}"></i>
+    </div>
+    <span class="status-tag {% if module.status == 'Admin Ready' %}tag-admin{% else %}tag-soon{% endif %}">
+        {{ module.status }}
+    </span>
+    <h1>{{ module.title }}</h1>
+    <p class="placeholder-subtitle">{{ module.subtitle }}</p>
+    <p class="placeholder-desc">{{ module.description }}</p>
+
+    <div class="placeholder-stats">
+        <div><strong>{{ stats.students }}</strong><span>Students</span></div>
+        <div><strong>{{ stats.subjects }}</strong><span>Subjects</span></div>
+        <div><strong>{{ stats.enrollments }}</strong><span>Enrollments</span></div>
+        <div><strong>{{ stats.sessions }}</strong><span>Sessions</span></div>
+    </div>
+
+    <div class="placeholder-actions">
+        <a href="{% url 'dashboard:home' %}" class="btn btn-secondary">
+            <i data-lucide="arrow-left"></i>
+            <span>Back to Dashboard</span>
+        </a>
+        {% if module.admin_url %}
+            <a href="{{ module.admin_url }}" class="btn btn-primary">
+                <i data-lucide="shield-check"></i>
+                <span>Open in Django Admin</span>
+            </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

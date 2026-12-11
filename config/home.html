@@ -1,0 +1,91 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISDOMS | Student Intelligence</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Segoe UI,Arial;background:#f4f6fb;color:#182338}
+header{background:#111d35;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:700;color:#69a7ff}
+nav a{color:#dbe5f5;text-decoration:none;margin-left:25px}
+.hero{padding:75px 8%;background:linear-gradient(120deg,#142544,#294c83);color:white}
+.hero h1{font-size:46px;max-width:700px;margin-bottom:20px}
+.hero p{font-size:18px;color:#d4e2f8;max-width:600px;line-height:1.7}
+.btn{display:inline-block;margin-top:28px;background:#5b9cff;color:white;padding:14px 26px;border-radius:8px;text-decoration:none;font-weight:600}
+main{padding:45px 8%}
+h2{margin-bottom:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+.card{background:white;padding:28px;border-radius:14px;box-shadow:0 4px 20px #152c5010;transition:.2s}
+.card:hover{transform:translateY(-5px);box-shadow:0 8px 25px #152c5020}
+.card h3{margin:15px 0}
+.card p{color:#667085;line-height:1.6}
+.icon{font-size:30px}
+footer{text-align:center;padding:25px;color:#778196}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">ISDOMS</div>
+<nav>
+<a href="/">Home</a>
+<a href="/admin/">Admin</a>
+<a href="/attendance/">Attendance</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Intelligent Student Development & Monitoring</h1>
+<p>A unified platform to manage academics, monitor student performance,
+track attendance and empower institutions through data-driven insights.</p>
+<a href="/admin/" class="btn">Launch Administration →</a>
+</section>
+
+<main>
+<h2>Institutional Management</h2>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">🎓</div>
+<h3>Student Management</h3>
+<p>Student profiles, academic records and enrollment management.</p>
+<a href="/admin/students/student/">Explore →</a>
+</div>
+
+<div class="card">
+<div class="icon">📚</div>
+<h3>Academic Management</h3>
+<p>Subjects, semester information and academic administration.</p>
+<a href="/admin/academics/">Explore →</a>
+</div>
+
+<div class="card">
+<div class="icon">📊</div>
+<h3>Attendance Analytics</h3>
+<p>Monitor attendance, review records and track student participation.</p>
+<a href="/attendance/">Explore →</a>
+</div>
+
+<div class="card">
+<div class="icon">📈</div>
+<h3>Performance Monitoring</h3>
+<p>Academic performance and student development insights.</p>
+<a href="/admin/">Explore →</a>
+</div>
+
+</div>
+</main>
+
+<footer>
+ISDOMS · Integrated Student Development and Outcome Monitoring System
+</footer>
+
+</body>
+</html>
+```

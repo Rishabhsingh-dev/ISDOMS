@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Groups & Announcements — ISDOMS{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="section-header">
+        <div>
+            <h2>Groups &amp; Announcements</h2>
+            <p>Batch instructions, faculty notices, and campus updates.</p>
+        </div>
+    </div>
+
+    {% if can_manage %}
+    <div class="activity-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 24px;">
+        <form method="post" class="panel" style="padding: 20px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_group">
+            <h3 style="margin-top:0;">Create Group</h3>
+            <div class="auth-form">
+                <div class="form-group">
+                    <label>Group Name</label>
+                    <input type="text" name="name" required placeholder="e.g. CSE Semester 4">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" name="description" placeholder="Optional group description">
+                </div>
+                <button type="submit" class="btn btn-primary">Create Group</button>
+            </div>
+        </form>
+
+        <form method="post" class="panel" style="padding: 20px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="post_announcement">
+            <h3 style="margin-top:0;">Post Announcement</h3>
+            <div class="auth-form">
+                <div class="form-group">
+                    <label>Group</label>
+                    <select name="group_id" required class="form-select">
+                        {% for g in groups %}
+                            <option value="{{ g.id }}">{{ g.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" required placeholder="Announcement title">
+                </div>
+                <div class="form-group">
+                    <label>Instructions / Message</label>
+                    <textarea name="message" rows="2" required class="form-textarea" placeholder="Write instructions..."></textarea>
+                </div>
+                <label style="font-size:0.82rem; display:flex; gap:6px; align-items:center;">
+                    <input type="checkbox" name="is_pinned"> Pin to top
+                </label>
+                <button type="submit" class="btn btn-primary">Publish</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="chip-row" style="margin-bottom: 16px;">
+        <a href="{% url 'dashboard:groups' %}" class="filter-chip {% if not selected_group_id %}active{% endif %}">All Groups</a>
+        {% for g in groups %}
+            <a href="?group={{ g.id }}" class="filter-chip {% if selected_group_id == g.id|stringformat:'s' %}active{% endif %}">{{ g.name }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="feed-list">
+        {% for item in announcements %}
+            <article class="panel" style="padding: 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+                    <div>
+                        <span class="badge badge-info">{{ item.group.name }}</span>
+                        {% if item.is_pinned %}<span class="badge badge-success">Pinned</span>{% endif %}
+                    </div>
+                    <time style="font-size:0.78rem; color:var(--text-muted);">{{ item.created_at|date:"M j, Y H:i" }}</time>
+                </div>
+                <h3 style="margin:0 0 6px;">{{ item.title }}</h3>
+                <p style="margin:0; color:var(--text-secondary);">{{ item.message }}</p>
+            </article>
+        {% empty %}
+            <div class="panel empty-state">
+                <i data-lucide="megaphone"></i>
+                <p>No announcements posted yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

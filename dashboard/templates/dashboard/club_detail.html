@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ club.name }} — ISDOMS Clubs{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="hero-card" style="margin-bottom: 24px;">
+        <div class="hero-content">
+            <div class="hero-eyebrow"><i data-lucide="radio"></i><span>{{ club.category }} Channel</span></div>
+            <h1>{{ club.name }}</h1>
+            <p class="hero-desc">{{ club.description }}</p>
+        </div>
+        <div class="hero-actions">
+            <a href="{% url 'dashboard:clubs' %}" class="btn btn-secondary">&larr; All Clubs</a>
+        </div>
+    </div>
+
+    {% if can_manage %}
+    <form method="post" class="panel" style="padding: 20px; margin-bottom: 24px;">
+        {% csrf_token %}
+        <h3 style="margin-top:0;">Post to {{ club.name }}</h3>
+        <div class="auth-form">
+            <div class="form-group">
+                <label>Headline</label>
+                <input type="text" name="title" required placeholder="Meeting / Hackathon / Workshop update">
+            </div>
+            <div class="form-group">
+                <label>Details</label>
+                <textarea name="content" rows="3" required class="form-textarea" placeholder="Share event details..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Post Update</button>
+        </div>
+    </form>
+    {% endif %}
+
+    <div class="feed-list">
+        {% for post in posts %}
+            <article class="panel" style="padding: 20px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                    <strong>{{ post.title }}</strong>
+                    <time style="font-size:0.78rem; color:var(--text-muted);">{{ post.created_at|date:"M j, Y H:i" }}</time>
+                </div>
+                <p style="margin:0; color:var(--text-secondary);">{{ post.content }}</p>
+            </article>
+        {% empty %}
+            <div class="panel empty-state">
+                <i data-lucide="message-square"></i>
+                <p>No channel posts yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

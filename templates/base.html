@@ -1,0 +1,265 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ISDOMS — Integrated Student Development & Outcome Monitoring{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <script>
+        (function () {
+            const saved = localStorage.getItem("isdoms-theme");
+            if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        })();
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-header">
+                <a href="{% url 'dashboard:home' %}" class="brand">
+                    <div class="brand-mark">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-name">ISDOMS</span>
+                        <span class="brand-tag">Outcome Platform</span>
+                    </div>
+                </a>
+                <button class="icon-btn mobile-close-btn" id="closeSidebarBtn" aria-label="Close navigation">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-group">
+                    <span class="nav-label">Core</span>
+                    <a href="{% url 'dashboard:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    {% if is_admin_user or is_faculty_user %}
+                        <a href="{% url 'dashboard:module_placeholder' 'students' %}" class="nav-link {% if module_slug == 'students' %}active{% endif %}">
+                            <i data-lucide="users"></i>
+                            <span>Students</span>
+                        </a>
+                        <a href="{% url 'dashboard:module_placeholder' 'academics' %}" class="nav-link {% if module_slug == 'academics' %}active{% endif %}">
+                            <i data-lucide="book-open"></i>
+                            <span>Academics</span>
+                        </a>
+                        <a href="{% url 'attendance:session_list' %}" class="nav-link {% if request.resolver_match.app_name == 'attendance' %}active{% endif %}">
+                            <i data-lucide="calendar-check"></i>
+                            <span>Attendance</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'attendance:report' %}" class="nav-link {% if request.resolver_match.app_name == 'attendance' %}active{% endif %}">
+                            <i data-lucide="calendar-check"></i>
+                            <span>My Attendance</span>
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'dashboard:subjects' %}" class="nav-link {% if request.resolver_match.url_name == 'subjects' %}active{% endif %}">
+                        <i data-lucide="layers"></i>
+                        <span>Subject Dashboard</span>
+                    </a>
+                    <a href="{% url 'dashboard:groups' %}" class="nav-link {% if request.resolver_match.url_name == 'groups' %}active{% endif %}">
+                        <i data-lucide="megaphone"></i>
+                        <span>Groups &amp; Notices</span>
+                    </a>
+                    <a href="{% url 'dashboard:clubs' %}" class="nav-link {% if request.resolver_match.url_name == 'clubs' or request.resolver_match.url_name == 'club_channel' %}active{% endif %}">
+                        <i data-lucide="compass"></i>
+                        <span>Explore Clubs</span>
+                    </a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-label">Outcomes &amp; Insights</span>
+                    <a href="{% url 'dashboard:module_placeholder' 'results' %}" class="nav-link {% if module_slug == 'results' %}active{% endif %}">
+                        <i data-lucide="award"></i>
+                        <span>Marks &amp; Results</span>
+                        <span class="nav-pill">Live</span>
+                    </a>
+                    <a href="{% url 'dashboard:module_placeholder' 'achievements' %}" class="nav-link {% if module_slug == 'achievements' %}active{% endif %}">
+                        <i data-lucide="trophy"></i>
+                        <span>Achievements</span>
+                        <span class="nav-pill">Soon</span>
+                    </a>
+                    <a href="{% url 'dashboard:module_placeholder' 'analytics' %}" class="nav-link {% if module_slug == 'analytics' %}active{% endif %}">
+                        <i data-lucide="bar-chart-3"></i>
+                        <span>Reports &amp; Analytics</span>
+                    </a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-label">System</span>
+                    <a href="{% url 'dashboard:module_placeholder' 'settings' %}" class="nav-link {% if module_slug == 'settings' %}active{% endif %}">
+                        <i data-lucide="settings"></i>
+                        <span>Settings</span>
+                    </a>
+                    {% if is_admin_user %}
+                        <a href="/admin/" class="nav-link">
+                            <i data-lucide="shield-check"></i>
+                            <span>Django Admin</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="academic-chip">
+                    <span class="dot-live"></span>
+                    <div>
+                        <div class="chip-title">Academic Year 2026–2027</div>
+                        <div class="chip-sub">System Operational</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" aria-label="Open navigation">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="dashboardSearch" placeholder="Filter modules or recent activity..." aria-label="Search dashboard">
+                        <kbd class="search-kbd">/</kbd>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="topbar-meta">
+                        <span class="welcome-inline">
+                            {% if request.user.is_authenticated %}
+                                Hello, <strong>{{ request.user.get_short_name|default:request.user.username }}</strong>
+                            {% else %}
+                                Welcome to <strong>ISDOMS</strong>
+                            {% endif %}
+                        </span>
+                        <span class="date-badge">
+                            <i data-lucide="calendar"></i>
+                            {% now "D, M j, Y" %}
+                        </span>
+                    </div>
+
+                    <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle light or dark mode" title="Toggle theme">
+                        <i data-lucide="moon" class="theme-icon-dark"></i>
+                        <i data-lucide="sun" class="theme-icon-light"></i>
+                    </button>
+
+                    <div class="dropdown">
+                        <button class="icon-btn has-dot" id="notifBtn" aria-label="Notifications" aria-expanded="false">
+                            <i data-lucide="bell"></i>
+                        </button>
+                        <div class="dropdown-menu" id="notifMenu">
+                            <div class="dropdown-header">Notifications</div>
+                            <div class="dropdown-item-static">
+                                <i data-lucide="check-circle-2"></i>
+                                <div>
+                                    <strong>Attendance module active</strong>
+                                    <p>75% threshold tracking is enabled.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown">
+                        <button class="profile-btn" id="profileBtn" aria-expanded="false">
+                            <span class="avatar">
+                                {% if request.user.is_authenticated %}
+                                    {{ request.user.username|slice:":2"|upper }}
+                                {% else %}
+                                    IS
+                                {% endif %}
+                            </span>
+                            <span class="profile-name">
+                                {% if request.user.is_authenticated %}
+                                    {{ request.user.username }}
+                                {% else %}
+                                    Guest View
+                                {% endif %}
+                            </span>
+                            <i data-lucide="chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu" id="profileMenu">
+                            <div class="dropdown-header">
+                                {% if request.user.is_authenticated %}
+                                    Signed in as {{ request.user.username }}
+                                {% else %}
+                                    Public Dashboard Mode
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'dashboard:module_placeholder' 'settings' %}" class="dropdown-link">
+                                <i data-lucide="sliders-horizontal"></i>
+                                <span>Profile Settings</span>
+                            </a>
+                            {% if request.user.is_authenticated %}
+                                {% if is_admin_user %}
+                                    <a href="/admin/" class="dropdown-link">
+                                        <i data-lucide="shield-check"></i>
+                                        <span>Admin Console</span>
+                                    </a>
+                                {% endif %}
+                                <form method="post" action="{% url 'dashboard:logout' %}" class="logout-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-link dropdown-btn">
+                                        <i data-lucide="log-out"></i>
+                                        <span>Sign Out</span>
+                                    </button>
+                                </form>
+                            {% else %}
+                                <a href="{% url 'dashboard:login' %}" class="dropdown-link">
+                                    <i data-lucide="log-in"></i>
+                                    <span>Portal Sign In</span>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if request.user.is_authenticated %}
+                        <form method="post" action="{% url 'dashboard:logout' %}" style="margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="icon-btn" title="Sign Out" aria-label="Sign Out">
+                                <i data-lucide="log-out"></i>
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'dashboard:login' %}" class="btn btn-primary" style="padding: 7px 12px; font-size: 0.8rem;">
+                            <i data-lucide="log-in"></i>
+                            <span>Sign In</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <main class="content">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="footer">
+                <div class="footer-left">
+                    <strong>ISDOMS</strong> &middot; College Management &amp; Student Development Platform
+                </div>
+                <div class="footer-right">
+                    <span>Version 1.0.0</span>
+                    <span class="sep">&bull;</span>
+                    <span>Academic Year 2026–2027</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="{% static 'js/dashboard.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

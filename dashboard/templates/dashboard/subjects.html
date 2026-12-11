@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Subject-Wise Dashboard — ISDOMS{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="section-header">
+        <div>
+            <h2>Subject-Wise Dashboard</h2>
+            <p>Faculty assignments, coursework, marks, and attendance status per subject.</p>
+        </div>
+        {% if can_manage %}
+            <a href="/admin/dashboard/subjectdetail/" class="btn btn-primary">Manage Faculty &amp; Assignments</a>
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Faculty Name</th>
+                        <th>Assignments</th>
+                        <th>Marks</th>
+                        <th>Attendance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in subject_rows %}
+                        <tr>
+                            <td>
+                                <strong>{{ row.subject.subject_code }}</strong><br>
+                                <span style="font-size:0.8rem; color:var(--text-muted);">{{ row.subject.subject_name }}</span>
+                            </td>
+                            <td>{{ row.faculty_name }}</td>
+                            <td>
+                                {{ row.assignment_title }}
+                                {% if row.assignment_due %}
+                                    <br><span style="font-size:0.75rem; color:var(--text-muted);">Due {{ row.assignment_due|date:"M j, Y" }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if row.mark and row.mark.marks_obtained is not None %}
+                                    <strong>{{ row.mark.marks_obtained }} / {{ row.mark.max_marks }}</strong>
+                                    <span class="badge badge-neutral">{{ row.mark.get_assignment_status_display }}</span>
+                                {% elif row.mark %}
+                                    <span class="badge badge-neutral">{{ row.mark.get_assignment_status_display }}</span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if row.attendance_pct is not None %}
+                                    <span class="badge {% if row.attendance_pct < 75 %}badge-danger{% else %}badge-success{% endif %}">
+                                        {{ row.attendance_pct }}%
+                                    </span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" style="text-align:center; padding:24px;">No active subjects found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

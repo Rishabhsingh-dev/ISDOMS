@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Explore the Clubs — ISDOMS{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="section-header">
+        <div>
+            <h2>Explore the Clubs</h2>
+            <p>Browse college clubs and open each club's channel for updates and events.</p>
+        </div>
+    </div>
+
+    {% if can_manage %}
+    <form method="post" class="panel" style="padding: 20px; margin-bottom: 24px;">
+        {% csrf_token %}
+        <h3 style="margin-top:0;">Add College Club</h3>
+        <div class="modules-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="form-group">
+                <label>Club Name</label>
+                <input type="text" name="name" required placeholder="e.g. Cybersecurity Club">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <input type="text" name="category" value="Technical" placeholder="Technical / Cultural / Sports">
+            </div>
+            <div class="form-group">
+                <label>Lead Name</label>
+                <input type="text" name="lead_name" placeholder="Student or Faculty Lead">
+            </div>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+            <label>Description</label>
+            <textarea name="description" rows="2" required class="form-textarea" placeholder="What does this club do?"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:12px;">Create Club Channel</button>
+    </form>
+    {% endif %}
+
+    <div class="modules-grid">
+        {% for club in clubs %}
+            <article class="module-card">
+                <div class="module-head">
+                    <span class="module-icon icon-purple"><i data-lucide="sparkles"></i></span>
+                    <span class="status-tag tag-live">{{ club.category }}</span>
+                </div>
+                <h3>{{ club.name }}</h3>
+                <p>{{ club.description }}</p>
+                <div class="module-actions">
+                    <a href="{% url 'dashboard:club_channel' club.slug %}" class="card-link">
+                        <span>Open Channel ({{ club.post_count }})</span>
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                    {% if club.lead_name %}
+                        <span class="card-link-muted">Lead: {{ club.lead_name }}</span>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="panel empty-state" style="grid-column: 1 / -1;">
+                <i data-lucide="compass"></i>
+                <p>No clubs added yet. Faculty or Admin can add clubs above.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
